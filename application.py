@@ -1,0 +1,22 @@
+from fastapi import FastAPI
+
+# Python imports and executes classes in models like User(Base)
+# this registers an SQLAlchemy Table blueprint inside Base.metadata 
+import models
+from database import engine
+
+def create_app(db_engine=engine):
+
+    # connects to the database using db_engine
+    # runs SQL CREATE TABLE statements for any registered tables that don't exist    
+    models.Base.metadata.create_all(bind=db_engine)
+
+    app = FastAPI()
+
+    # TO DO: include routers
+
+    @app.get("/")
+    def home():
+        return {"message":"Welcome to Piazza!"}
+
+    return app
