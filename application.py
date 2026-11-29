@@ -4,6 +4,7 @@ from fastapi import FastAPI
 # this registers an SQLAlchemy Table blueprint inside Base.metadata 
 import models
 from database import engine
+from routers import auth
 
 def create_app(db_engine=engine):
 
@@ -12,8 +13,9 @@ def create_app(db_engine=engine):
     models.Base.metadata.create_all(bind=db_engine)
 
     app = FastAPI()
+    app.include_router(auth.router, prefix="/auth")
 
-    # TO DO: include routers
+    # TO DO: include profile router
 
     @app.get("/")
     def home():
