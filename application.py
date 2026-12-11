@@ -1,9 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 
 # Python imports and executes classes in models like User(Base)
 # this registers an SQLAlchemy Table blueprint inside Base.metadata 
 import models
-from database import engine
+from database import engine, get_db
 from seed import seed_topics
 from routers import auth, profile
 
@@ -27,8 +27,8 @@ def create_app(db_engine=engine):
     @app.get("/topics")
     def topics(db : Session = Depends(get_db)):
         topics = [
-            
+            row.topic for row in db.query(models.Topic).all()
         ]
-        return {"message":"Welcome to Piazza!"}
+        return {"topics":topics}
 
     return app

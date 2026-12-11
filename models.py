@@ -12,6 +12,10 @@ class Post(Base):
     created_at = Column(Time, nullable=False)
     expires_at = Column(Time, nullable=False)
     is_live = Column(Boolean, nullable=False)
+    likes = Column(Integer, nullable=False)
+    dislikes = Column(Integer, nullable=False)
+    # comments = Column()
+    # TO DO - comments is what, a list of ids from Comment?
 
 class User(Base):
     __tablename__ = "users"
@@ -24,3 +28,10 @@ class Topic(Base):
     __tablename__ = "topics"
     id = Column(Integer, primary_key=True, index=True)
     topic = Column(String, unique=True, nullable=False)
+
+class Comment(Base):
+    __tablename__ = comments
+    id = Column(Integer, primary_key=True, index=True)
+    comment = Column(String, nullable=False)
+    author = Column(String, ForeignKey("users.username"), nullable=False)
+    created_at = Column(Time, nullable=False)

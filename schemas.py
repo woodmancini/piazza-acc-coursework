@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime
 
 class UserCreate(BaseModel):
     username: str
@@ -19,3 +20,9 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str
+
+class PostCreate(BaseModel):
+    topics: list[str]
+    # /S matches at least one non-whitespace character
+    title: str = Field(pattern=r"\S")
+    body: str = Field(pattern=r"\S")

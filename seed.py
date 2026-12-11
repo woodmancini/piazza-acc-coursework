@@ -1,7 +1,7 @@
 from database import SessionLocal
 from models import Topic
 
-TOPICS = ["Politics", "Health", "Sport", "Tech"]
+TOPICS = ["politics", "health", "sport", "tech"]
 
 def seed_topics():
 
