@@ -19,6 +19,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
     # convert schema to model so we can add to database
     db_user = models.User(
+        username = user.username,
         email=user.email,
         hashed_password=hash_password(user.password)
     )
