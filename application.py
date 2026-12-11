@@ -4,6 +4,7 @@ from fastapi import FastAPI
 # this registers an SQLAlchemy Table blueprint inside Base.metadata 
 import models
 from database import engine
+from seed import seed_topics
 from routers import auth, profile
 
 def create_app(db_engine=engine):
@@ -11,6 +12,7 @@ def create_app(db_engine=engine):
     # connects to the database using db_engine
     # runs SQL CREATE TABLE statements for any registered tables that don't exist    
     models.Base.metadata.create_all(bind=db_engine)
+    seed_topics()
 
     app = FastAPI()
     app.include_router(auth.router, prefix="/auth")
@@ -20,6 +22,13 @@ def create_app(db_engine=engine):
 
     @app.get("/")
     def home():
+        return {"message":"Welcome to Piazza!"}
+
+    @app.get("/topics")
+    def topics(db : Session = Depends(get_db)):
+        topics = [
+            
+        ]
         return {"message":"Welcome to Piazza!"}
 
     return app
