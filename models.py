@@ -1,11 +1,11 @@
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, ForeignKey, Table
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Table
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.associationproxy import association_proxy
-from sqlalchemy.ext.hybrid import hybrid_property
 from datetime import datetime, timezone
 
 from database import Base
 
+# should link to posts, comments authored by user, and posts liked by user
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
@@ -45,6 +45,8 @@ class Post(Base):
 
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan",)
 
+    # purely a python property that only runs on loaded objects in memory
+    # ie works with pydantic postresponse
     @property
     def is_live(self) -> bool:
         exp = self.expires_at
