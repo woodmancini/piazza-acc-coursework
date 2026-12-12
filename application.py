@@ -5,7 +5,7 @@ from fastapi import FastAPI, Depends
 import models
 from database import engine, get_db
 from seed import seed_topics
-from routers import auth, profile
+from routers import auth, posts, profile
 
 def create_app(db_engine=engine):
 
@@ -17,6 +17,7 @@ def create_app(db_engine=engine):
     app = FastAPI()
     app.include_router(auth.router, prefix="/auth")
     app.include_router(profile.router, prefix="/profile")
+    app.include_router(posts.router, prefix="/posts")
 
     # TO DO: include profile router
 
@@ -24,11 +25,6 @@ def create_app(db_engine=engine):
     def home():
         return {"message":"Welcome to Piazza!"}
 
-    @app.get("/topics")
-    def topics(db : Session = Depends(get_db)):
-        topics = [
-            row.topic for row in db.query(models.Topic).all()
-        ]
-        return {"topics":topics}
+
 
     return app
