@@ -21,27 +21,18 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str
 
-# can i make expires_at optional? and have a default lifespan for posts
 class PostCreate(BaseModel):
     topics: list[str]
-    expires_at: datetime
+    expires_at: datetime | None = None
 
     # /S matches at least one non-whitespace character
     body: str = Field(pattern=r"\S")
     title: str = Field(pattern=r"\S")
 
-class CommentResponse(BaseModel):
-    id: int
-    body: str
-    author: str
-    created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
-    
 class PostResponse(BaseModel):
     id: int
     title: str
-    author: str
+    author_id: int
     body: str
     created_at: datetime
     expires_at: datetime
@@ -51,3 +42,23 @@ class PostResponse(BaseModel):
     comments: list[CommentResponse] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+class CommentCreate(BaseModel):
+    body: str = Field(pattern=r"\S")
+
+class CommentResponse(BaseModel):
+    id: int
+    body: str
+    author_id: int
+    created_at: datetime
+    post_id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+class ReactionCreate(BaseModel):
+    liked: bool
+
+class ReactionCountResponse(BaseModel):
+    post_id: int
+    likes: int
+    dislikes: int
