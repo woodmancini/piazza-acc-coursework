@@ -19,12 +19,12 @@ def create_app(db_engine=engine):
     app.include_router(profile.router, prefix="/profile")
     app.include_router(posts.router, prefix="/posts")
 
-    # TO DO: include profile router
-
     @app.get("/")
     def home():
         return {"message":"Welcome to Piazza!"}
 
-
+    @app.get("/health", status_code=200)
+    def health():
+        return {"status": "ok"}
 
     return app
