@@ -1,8 +1,6 @@
-* Create development-log.md in the root of your repository. Update, commit and push it as you work, with at least one entry for each of the five milestones.
+## Development log for Piazza messageboard - Edward Emmett
 
 * Each entry should briefly record the date, work completed, a key decision or problem, related commit links, and any sources or permitted assistance used. For permitted AI assistance, identify the tool and purpose; keep prompts and outputs private.
-
-* The log supports your existing development evidence and carries no additional marks. It does not replace the report milestone table or Moodle declaration.
 
 ### 27/11/2026
 - Mostly adapting set-up from the labs to put basic framework in place
@@ -26,4 +24,16 @@
 - get_posts endpoint working, with filters (is_live and topic). I learned that query objects can be built sequentially (to implement the filters) before hitting the database
 - create_comment now working, checks for empty string
 - reaction now working, including all checks: idempotence, one reaction per user per post, live posts only, ability to change reaction
-- I really need to start writing tests!
+
+#### Design decisions: is relationship() worth it in my sqlalchemy models?
+- Pros: 
+    - it allows me to return a model directly. Attributes (is_live, likes, dislikes) are computed automatically and map cleanly to the PostResponse schema
+    - automatic delete behaviour (cascade, delete-orphan)
+- Cons: 
+    - it's annoying and doesn't always simplify queries
+    - weird performance stuff?
+
+### 14/12/2026
+- Secret key needs to persist - where is it stored on the server?
+- I realise that I implemented reaction request as a boolean (true for like, false for dislike) instead of {"value": "like"} or {"value": "dislike"}.
+- Created an enum for topic names in schemas, which is also used to seed the database

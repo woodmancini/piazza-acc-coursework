@@ -1,5 +1,6 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import datetime
+from enum import Enum
 
 class UserCreate(BaseModel):
     username: str
@@ -22,12 +23,29 @@ class TokenResponse(BaseModel):
     token_type: str
 
 class PostCreate(BaseModel):
-    topics: list[str]
+
+    # at least one topic, no duplicates
+    topics: set[TopicName] = Field(min_length=1)
     expires_at: datetime | None = None
 
     # /S matches at least one non-whitespace character
     body: str = Field(pattern=r"\S")
     title: str = Field(pattern=r"\S")
+
+    # runs lower() on topics so that Tech, Health etc are accepted as valid
+    @field_validator("topics", mode="before")
+    @classmethod
+    # value is the raw JSON value for topics
+    def lowercase_topics(cls, value):
+        if isinstance(value, (list, set)):
+            return [v.lower() if isinstance(v, str) else v for v in value]
+        return value
+
+class TopicName(str, Enum):
+    TECH = "tech"
+    HEALTH = "health"
+    SPORT = "sport"
+    POLITICS = "politics"
 
 class PostResponse(BaseModel):
     id: int

@@ -17,27 +17,30 @@ def create_post(
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-
-    matched_topics = []
-    for topic in post_data.topics:
-        matched_topic = db.query(models.Topic).filter(models.Topic.topic == topic.lower()).first()
-        if matched_topic is None:
-            # should probably list all valid topics
-            raise HTTPException(status_code=422, detail=f"Topic not allowed")
-        matched_topics.append(matched_topic)
+    topic_names = [t.value for t in post_data.topics]
+    topic_objects = (
+        db.query(models.Topic)
+        .filter(models.Topic.topic.in_(topic_names))
+        .all()
+    )
 
     now = datetime.now(timezone.utc)
 
-    if post_data.expires_at is None:
-        post_data.expires_at = now + timedelta(days=30)
+    # assuming that user exp timestamp is utc
+    expires_at = post_data.expires_at
+    if expires_at is not None:
+        if expires_at <= now:
+            raise HTTPException(status_code=422, detail="Expiry time has already passed")
+    else:
+        expires_at = now + timedelta(days=30)
 
     new_post = models.Post(
         author_id=current_user.id,
-        topics=matched_topics,
+        topics=topic_objects,
         title=post_data.title,
         body=post_data.body,
         created_at=now,
-        expires_at=post_data.expires_at,
+        expires_at=expires_at,
     )
 
     db.add(new_post)

@@ -26,6 +26,11 @@ post_topics = Table(
     Column("topic_id", Integer, ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True)
 )
 
+class PostTopics(Base):
+    __tablename__ = "post_topics"
+    post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    topic_id = Column(Integer, ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True)
+
 class PostReaction(Base):
     __tablename__ = "post_reactions"
     post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
@@ -55,7 +60,7 @@ class Post(Base):
     # and deletes comments that have been removed from comments (ie orphaned)
     comments = relationship("Comment", cascade="all, delete-orphan")
 
-    # purely a python property that only runs on loaded objects in memory
+    # python property that only runs on loaded objects in memory
     # computes is_live dynamically but can be accessed like an attribute, eg "if Post.is_live"
     # works with pydantic postresponse
     @property
