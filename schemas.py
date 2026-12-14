@@ -38,7 +38,7 @@ class PostCreate(BaseModel):
     # value is the raw JSON value for topics
     def lowercase_topics(cls, value):
         if isinstance(value, (list, set)):
-            return [v.lower() if isinstance(v, str) else v for v in value]
+            return [v.strip().lower() if isinstance(v, str) else v for v in value]
         return value
 
 class TopicName(str, Enum):

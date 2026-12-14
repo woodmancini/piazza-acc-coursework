@@ -1,11 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import Table
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError 
 from datetime import datetime, timedelta, timezone
 
 import schemas
-import models
+from models import *
 from security import get_current_user
 from database import get_db
 
@@ -14,13 +12,13 @@ router = APIRouter()
 @router.post("/", status_code=201, response_model=schemas.PostResponse)
 def create_post(
     post_data: schemas.PostCreate,
-    current_user: models.User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     topic_names = [t.value for t in post_data.topics]
     topic_objects = (
-        db.query(models.Topic)
-        .filter(models.Topic.topic.in_(topic_names))
+        db.query(Topic)
+        .filter(Topic.topic.in_(topic_names))
         .all()
     )
 
@@ -34,7 +32,7 @@ def create_post(
     else:
         expires_at = now + timedelta(days=30)
 
-    new_post = models.Post(
+    new_post = Post(
         author_id=current_user.id,
         topics=topic_objects,
         title=post_data.title,
@@ -54,32 +52,32 @@ def create_post(
 def get_posts(
     is_live: bool | None = None,
     topic: str | None = None,
-    current_user: models.User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
     # lightweight query object, hasn't executed anything yet
-    query = db.query(models.Post) 
+    query = db.query(Post) 
 
     if is_live is not None:
         now = datetime.now(timezone.utc)
         if is_live:
-            query = query.filter(models.Post.expires_at > now)
+            query = query.filter(Post.expires_at > now)
         else:
-            query = query.filter(models.Post.expires_at <= now)
+            query = query.filter(Post.expires_at <= now)
 
     if topic is not None:
-        query = query.filter(models.Post.topic_names.contains(topic.lower()))
+        query = query.filter(Post.topic_names.contains(topic.lower()))
 
     return query.all()
 
 @router.get("/{post_id}", status_code=200, response_model=schemas.PostResponse)
 def get_post(
     post_id: int,
-    current_user: models.User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    requested_post = db.query(models.Post).filter(models.Post.id == post_id).first()
+    requested_post = db.query(Post).filter(Post.id == post_id).first()
     if requested_post is None:
         raise HTTPException(status_code=404, detail="Post not found")
     return requested_post
@@ -88,11 +86,11 @@ def get_post(
 def leave_reaction(
     post_id: int,
     reaction_data: schemas.ReactionCreate,
-    current_user: models.User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     
-    existing_post = db.query(models.Post).filter(models.Post.id == post_id).first()
+    existing_post = db.query(Post).filter(Post.id == post_id).first()
     if existing_post is None:
         raise HTTPException(status_code=404, detail="Post not found")
 
@@ -102,10 +100,10 @@ def leave_reaction(
     if not existing_post.is_live:
         raise HTTPException(status_code=409, detail="This post has expired")
 
-    existing_reaction = db.query(models.PostReaction).filter_by(post_id=post_id, user_id=current_user.id).first()
+    existing_reaction = db.query(PostReaction).filter_by(post_id=post_id, user_id=current_user.id).first()
 
     if existing_reaction is None:
-        db.add(models.PostReaction(
+        db.add(PostReaction(
             post_id=post_id,
             user_id=current_user.id,
             liked=reaction_data.liked
@@ -127,11 +125,11 @@ def leave_reaction(
 def create_comment(
     post_id: int,
     comment_data: schemas.CommentCreate,
-    current_user: models.User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     now = datetime.now(timezone.utc)
-    new_comment = models.Comment(
+    new_comment = Comment(
         body=comment_data.body,
         author_id=current_user.id,
         created_at=now,

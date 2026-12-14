@@ -3,7 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import datetime, timezone
 
-import models, schemas
+from models import Post, PostReaction, PostTopics, Topic
+import schemas
 from security import get_current_user
 from database import get_db
 
@@ -11,10 +12,10 @@ from database import get_db
 router = APIRouter()
 
 # does this need to return a schema?
-@router.get("/")
+@router.get("/", status_code=200, response_model=[schemas.PostResponse])
 def topics(db : Session = Depends(get_db)):
     topics = [
-        row.topic for row in db.query(models.Topic).all()
+        row.topic for row in db.query(Topic).all()
     ]
     return {"topics":topics}
 
@@ -28,19 +29,16 @@ def get_most_active_post(
     # outerjoin: posts with zero reactions can still be the most active
     # func.count does not count NULLs
     most_active = (
-        db.query(models.Post)
-        .join(models.PostTopics, models.Post.id == models.PostTopics.post_id)
-        .outerjoin(models.PostReaction, models.Post.id == models.PostReaction.post_id)      
-        .filter(models.Post.expires_at > now)
-        .filter(models.PostTopics.topics == topic.lower())
-        .group_by(models.Post.id)
-        .order_by(func.count(models.PostReaction.liked).desc(), 
-            models.Post.created_at.desc(), 
-            models.Post.id.asc())
+        db.query(Post)
+        .join(PostTopics, Post.id == PostTopics.post_id)
+        .outerjoin(PostReaction, Post.id == PostReaction.post_id)      
+        .filter(Post.expires_at > now)
+        .filter(PostTopics.topics == topic.value)
+        .group_by(Post.id)
+        .order_by(func.count(PostReaction.liked).desc(), 
+            Post.created_at.desc(), 
+            Post.id.asc())
         .first()
     )
-
-    if most_active is None:
-        return []
 
     return [most_active]
