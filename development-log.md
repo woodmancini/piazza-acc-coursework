@@ -21,7 +21,7 @@
 - Pydantic schemas: how to guarantee non-empty strings? Field(pattern=r"\S") matches at least one non-whitespace character
 
 ### 13/12/2026
-- Creating a default option for expiry: if thee user doesn't specify, post lifespan defaults to 30 days
+- Creating a default option for expiry: if the user doesn't specify, post lifespan defaults to 30 days
 - get_post endpoint working, making sure user is validated
 - get_posts endpoint working, with filters (is_live and topic). I learned that query objects can be built sequentially (to implement the filters) before hitting the database
 - create_comment now working, checks for empty string
