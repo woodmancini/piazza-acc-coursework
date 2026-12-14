@@ -13,20 +13,7 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
 
-# association table: records which posts are associated with which topic
-# doesn't need the Python Class wrapper because we never query it directly
-post_topics = Table(
-    "post_topics",
-
-    # we explicitly pass in Base.metadata so it will store this Table in its registry
-    # (this happens automatically with Classes that extend Base)
-    Base.metadata,
-
-    Column("post_id", Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True),
-    Column("topic_id", Integer, ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True)
-)
-
-class PostTopics(Base):
+class PostTopic(Base):
     __tablename__ = "post_topics"
     post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
     topic_id = Column(Integer, ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True)
@@ -49,12 +36,9 @@ class Post(Base):
     # passive_deletes: delete reaction objects without having to load them in memory
     reactions = relationship("PostReaction", cascade="all, delete-orphan", passive_deletes=True)
 
-    # relationship is a Python-side convenience - returns a list of topics as strings when you query posts.topics
+    # relationship is a Python-side convenience - returns a list of topic objects when you query posts.topics
     # back_populates: auto-updates the posts attribute of Topic table
-    topics = relationship("Topic", secondary=post_topics, back_populates="posts")
-
-    # returns topics as a list of strings
-    topic_names = association_proxy("topics", "topic")
+    topics = relationship("Topic", secondary="post_topics", back_populates="posts")
 
     # all, delete-orphan: deletes all of post's comments when the post is deleted
     # and deletes comments that have been removed from comments (ie orphaned)
@@ -84,7 +68,7 @@ class Topic(Base):
     __tablename__ = "topics"
     id = Column(Integer, primary_key=True, index=True)
     topic = Column(String, unique=True, nullable=False)
-    posts = relationship("Post", secondary=post_topics, back_populates="topics")
+    posts = relationship("Post", secondary="post_topics", back_populates="topics")
 
 class Comment(Base):
     __tablename__ = "comments"

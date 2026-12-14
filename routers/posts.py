@@ -51,7 +51,7 @@ def create_post(
 @router.get("/", status_code=200, response_model=list[schemas.PostResponse])
 def get_posts(
     is_live: bool | None = None,
-    topic: str | None = None,
+    topic: schemas.TopicName | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -67,8 +67,11 @@ def get_posts(
             query = query.filter(Post.expires_at <= now)
 
     if topic is not None:
-        query = query.filter(Post.topic_names.contains(topic.lower()))
-
+        query = (
+            query.filter(Post)
+            .join(PostTopic, Post.id == PostTopic.post_id)
+            .filter(PostTopic.topic == topic.value)
+        )
     return query.all()
 
 @router.get("/{post_id}", status_code=200, response_model=schemas.PostResponse)
