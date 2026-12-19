@@ -9,9 +9,6 @@ from datetime import datetime, timedelta
 USER = {"username": "testuser", "email": "testuser@example.com", "password": "password123"}
 USER_INCORRECT_PASSWORD = {"username": "testuser", "email": "testuser@example.com", "password": "incorrect_password"}
 
-# ranking ties and 
-# empty ranking results.
-
 def test_duplicate_registration(client):
     registered = client.post("/auth/register", json=USER)
     assert registered.status_code == 201
