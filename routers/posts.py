@@ -26,9 +26,12 @@ def create_post(
         .all()
     )
 
-    # assuming that user exp timestamp is utc
     expires_at = post_data.expires_at
     if expires_at is not None:
+        if expires_at.tzinfo is None:
+            raise HTTPException(status_code=422, detail="Expiry timestamp must be timezone-aware")
+        else:
+            expires_at = expires_at.astimezone(timezone.utc)
         if expires_at <= now:
             raise HTTPException(status_code=422, detail="Expiry time has already passed")
     else:
