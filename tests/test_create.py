@@ -101,6 +101,23 @@ def test_multi_topic_post(client, user_auth_header):
     post = response.json()[0]
     assert sorted(post["topic_names"]) == ["health", "sport"]
 
+def test_ranking(client, auth_headers):
+    # empty ranking
+    response = client.get(f"/topics/sport/most-active", headers=auth_headers["olga"])
+    assert response.status_code == 200
+    post = response.json()
+    assert post == []
+    
+    # response = client.post("/posts", headers=auth_headers["olga"], json=SPORT_POST)
+    # assert response.status_code == 201
+    # sport_post_id = response.json()["id"]
+    # response = client.post("/posts", headers=auth_headers["mary"], json=MULTI_TOPIC_POST)
+    # assert response.status_code == 201
+    # multi_topic_post_id = response.json()["id"]
+
+def test_comment_on_expired_post(client, user_auth_header):
+    ...
+
 def test_data_survives_app_restart(tmp_path: Path):
     db_path = tmp_path / "piazza_restart.db"
     db_url = f"sqlite:///{db_path}"

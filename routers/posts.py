@@ -143,6 +143,16 @@ def create_comment(
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now)
 ):
+
+    existing_post = db.query(Post).filter(Post.id == post_id).first()
+    if existing_post is None:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    expires_at_naive = existing_post.expires_at
+    expires_at_utc = restore_utc(expires_at_naive)
+    if expires_at_utc <= now:
+        raise HTTPException(status_code=409, detail="This post has expired")
+        
     new_comment = Comment(
         body=comment_data.body,
         author_id=current_user.id,
