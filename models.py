@@ -4,9 +4,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 from datetime import timezone
 
 from database import Base
-from clock import get_now
 
-# should link to posts, comments authored by user, and posts liked by user
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)

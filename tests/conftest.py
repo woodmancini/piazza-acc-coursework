@@ -13,6 +13,8 @@ from datetime import datetime, timezone, timedelta
 from application import create_app
 from database import get_db
 from clock import get_now
+from test_case import TEST_USERS
+from test_auth import USER
 
 # inject this dependency so we can have controllable clock
 class FakeClock:
@@ -24,6 +26,23 @@ class FakeClock:
 
     def advance(self, offset: timedelta) -> None:
         self.current += offset
+
+@pytest.fixture
+def auth_headers(client):
+    headers = {}
+    for user in TEST_USERS:
+        client.post("/auth/register", json=user)
+        login = client.post("/auth/login", json=user)
+        token = login.json()["access_token"]
+        headers[user["username"]] = {"Authorization": f"Bearer {token}"}
+    return headers
+
+@pytest.fixture
+def user_auth_header(client):
+    client.post("/auth/register", json=USER)
+    login = client.post("/auth/login", json=USER)
+    token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
 
 @pytest.fixture
 def clock():

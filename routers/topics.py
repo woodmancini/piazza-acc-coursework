@@ -26,9 +26,6 @@ def get_most_active_post(
     db : Session = Depends(get_db),
     now: datetime = Depends(get_now)
 ):
-
-    print(topic)
-    print(topic.value)
     # outerjoin: posts with zero reactions can still be the most active
     # func.count does not count NULLs
     most_active = (

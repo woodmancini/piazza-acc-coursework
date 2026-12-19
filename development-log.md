@@ -47,3 +47,4 @@
 ### 19/12/2026
 - Bug hunt: filternig posts by topic was not working. Turns out seed.py was only ever seeding the local database because it used the global SessionLocal. Fix: pass in the db_engine used in create_app, and use a new sessionmaker and Session to seed the database.
 - Trouble with utc timestamps: SQLite strips timezone info, so everything coming out of the database is naive. So I need to manually restore tzinfo using clock.restore_utc
+- All test cases working, but need to be split up
