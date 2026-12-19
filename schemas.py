@@ -54,9 +54,9 @@ class PostResponse(BaseModel):
     body: str
     created_at: datetime
     expires_at: datetime
-    is_live: bool
     likes: int
     dislikes: int
+    topic_names: list[str]
     comments: list[CommentResponse] = []
 
     model_config = ConfigDict(from_attributes=True)

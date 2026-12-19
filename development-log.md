@@ -37,3 +37,13 @@
 - Secret key needs to persist - where is it stored on the server?
 - I realise that I implemented reaction request as a boolean (true for like, false for dislike) instead of {"value": "like"} or {"value": "dislike"}.
 - Created an enum for topic names in schemas, which is also used to seed the database
+
+### 18/12/2026
+- Wrote lots of tests
+- Design decision: how to create a controllable clock? I replaced datetime.now in production code with a dependency that can be overridden to return a fake clock
+- So far, all test cases happen sequentially in one mega test. This is bad because one assert statement failing prevents all subsequent asserts from running, potentially hiding other failures
+
+
+### 19/12/2026
+- Bug hunt: filternig posts by topic was not working. Turns out seed.py was only ever seeding the local database because it used the global SessionLocal. Fix: pass in the db_engine used in create_app, and use a new sessionmaker and Session to seed the database.
+- Trouble with utc timestamps: SQLite strips timezone info, so everything coming out of the database is naive. So I need to manually restore tzinfo using clock.restore_utc

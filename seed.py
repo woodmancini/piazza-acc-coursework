@@ -1,12 +1,13 @@
-from database import SessionLocal
+from sqlalchemy.orm import sessionmaker
 from models import Topic
 from schemas import TopicName
 
 TOPICS = [topic.value for topic in TopicName]
 
-def seed_topics():
-
-    db = SessionLocal()
+# seed using the engine that's passed in, so that it works for test database as well
+def seed_topics(db_engine):
+    Session = sessionmaker(bind=db_engine)
+    db = Session()
 
     try:
 

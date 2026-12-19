@@ -9,6 +9,7 @@ from pwdlib import PasswordHash
 
 import models
 from database import get_db
+from clock import get_now 
 
 SECRET_KEY = os.environ["JWT_SECRET"]
 if len(SECRET_KEY) < 32:
@@ -44,7 +45,7 @@ def create_access_token(data: dict):
 def get_current_user(
         credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
         db: Session = Depends(get_db)
-):
+    ):
     
     if credentials is None:
         raise HTTPException(status_code=401, detail="Not authenticated")

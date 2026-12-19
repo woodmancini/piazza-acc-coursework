@@ -50,4 +50,3 @@ def login(user_login: schemas.UserLogin, db: Session = Depends(get_db)):
 
     # token_type:bearer grants access to whoever holds (bears) the token
     return {"access_token":token, "token_type":"bearer"}
-

@@ -1,9 +1,10 @@
 from sqlalchemy import Column, Boolean, Integer, String, DateTime, ForeignKey, Table
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.associationproxy import association_proxy
-from datetime import datetime, timezone
+from datetime import timezone
 
 from database import Base
+from clock import get_now
 
 # should link to posts, comments authored by user, and posts liked by user
 class User(Base):
@@ -39,22 +40,11 @@ class Post(Base):
     # relationship is a Python-side convenience - returns a list of topic objects when you query posts.topics
     # back_populates: auto-updates the posts attribute of Topic table
     topics = relationship("Topic", secondary="post_topics", back_populates="posts")
+    topic_names = association_proxy("topics", "topic")
 
     # all, delete-orphan: deletes all of post's comments when the post is deleted
     # and deletes comments that have been removed from comments (ie orphaned)
     comments = relationship("Comment", cascade="all, delete-orphan")
-
-    # python property that only runs on loaded objects in memory
-    # computes is_live dynamically but can be accessed like an attribute, eg "if Post.is_live"
-    # works with pydantic postresponse
-    @property
-    def is_live(self) -> bool:
-        exp = self.expires_at
-
-        # sqlite strips tzinfo on read so you have to replace it
-        if exp.tzinfo is None:
-            exp = exp.replace(tzinfo=timezone.utc)
-        return exp > datetime.now(timezone.utc)
 
     @property
     def likes(self) -> int:

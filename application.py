@@ -3,7 +3,7 @@ from fastapi import FastAPI, Depends
 # Python imports and executes classes in models like User(Base)
 # this registers an SQLAlchemy Table blueprint inside Base.metadata 
 import models
-from database import engine, get_db
+from database import engine
 from seed import seed_topics
 from routers import auth, posts, profile, topics
 
@@ -12,7 +12,8 @@ def create_app(db_engine=engine):
     # connects to the database using db_engine
     # runs SQL CREATE TABLE statements for any registered tables that don't exist    
     models.Base.metadata.create_all(bind=db_engine)
-    seed_topics()
+
+    seed_topics(db_engine)
 
     app = FastAPI()
     app.include_router(auth.router, prefix="/auth")
