@@ -52,3 +52,4 @@
 - I don't understand if I need to create a Linux account on the VM, like student in the tutorials
 - I created a user piazza-admin
 - Should tests/ be uploaded to Docker? Or does it go in .dockerignore?
+- Troubleshooting Docker startup: some classes in schemas.py didn't run because they depended on classes defined later in the script. Apparently this is a Python slim issue.
