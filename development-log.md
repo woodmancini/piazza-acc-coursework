@@ -48,3 +48,6 @@
 - Trouble with utc timestamps: SQLite strips timezone info, so everything coming out of the database is naive. So I need to manually restore tzinfo using clock.restore_utc
 - All test cases working, but need to be split up
 - I created fixtures to register and log in users, but didn't know how to split up the test_case while recreating the state between tests
+
+### 20/12/2026
+- Used the code from Week 3 to refactor refactor client and create app_factory fixtures, much easier way to test that database persists between sessions

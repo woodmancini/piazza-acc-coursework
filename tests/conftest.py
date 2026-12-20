@@ -49,25 +49,33 @@ def clock():
     return FakeClock(datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc))
 
 @pytest.fixture
-def client(tmp_path, clock):
+def app_factory(tmp_path, clock):
+
     engine = create_engine(
-        f"sqlite:///{tmp_path / 'auth-test.db'}",
+        f"sqlite:///{tmp_path / 'test.db'}",
         connect_args={"check_same_thread": False},
     )
     sessions = sessionmaker(bind=engine)
-    app = create_app(engine)
+    apps = []
 
-    def override_db():
-        with sessions() as session:
-            yield session
+    def make_app():
+        app = create_app(engine)
 
-    # swaps get_db for override_db which returns a session for the test database
-    app.dependency_overrides[get_db] = override_db
-    app.dependency_overrides[get_now] = clock
+        def override_db():
+            with sessions() as session:
+                yield session
 
-    try:
-        with TestClient(app) as test_client:
-            yield test_client
-    finally:
+        app.dependency_overrides[get_db] = override_db
+        app.dependency_overrides[get_now] = clock
+        apps.append(app)
+        return app
+
+    yield make_app
+    for app in apps:
         app.dependency_overrides.clear()
-        engine.dispose()
+    engine.dispose()
+
+@pytest.fixture
+def client(app_factory):
+    with TestClient(app_factory()) as test_client:
+        yield test_client
