@@ -2,6 +2,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import datetime
 from enum import Enum
 
+class TopicName(str, Enum):
+    TECH = "tech"
+    HEALTH = "health"
+    SPORT = "sport"
+    POLITICS = "politics"
+
 class UserCreate(BaseModel):
     username: str
     email: EmailStr
@@ -40,12 +46,6 @@ class PostCreate(BaseModel):
         if isinstance(value, (list, set)):
             return [v.strip().lower() if isinstance(v, str) else v for v in value]
         return value
-
-class TopicName(str, Enum):
-    TECH = "tech"
-    HEALTH = "health"
-    SPORT = "sport"
-    POLITICS = "politics"
 
 class PostResponse(BaseModel):
     id: int

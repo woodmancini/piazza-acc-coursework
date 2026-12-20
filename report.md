@@ -19,7 +19,7 @@ Little implementation details:
 - SQLite strips timezone info from Python datetime objects, which broke my code when trying to compare naive to timezone-aware timestamps
 
 The testing requirements really tested my understanding of the system. For example, I struggled to identify a bug where the database was being seeded in seed.py:
-```
+```l
 from database import SessionLocal
 def seed_topics():
     SessionLocal = sessionmaker(bind=db_engine)
