@@ -1,14 +1,10 @@
-Include a 400–500-word Architecture and critical reflection section, supported by an architecture diagram. Discuss:
-
-How FastAPI, authentication, SQLAlchemy/SQLite, Docker and Kubernetes fit together in your application, including the request path and persistent storage.
-Why these technologies suit the application and the trade-offs of SQLite, one replica, persistence and availability.
-What you learned from implementation and testing, and which improvements you would prioritise and why.
-Discuss your own design choices and what you learned from building and testing the app.
+## Report
 
 My name:
 Edward Emmett
 
 Commit SHA:
+
 
 Github URL:
 https://github.com/woodmancini/piazza-acc-coursework.git
@@ -26,12 +22,11 @@ Tracing the request path:
 - Posts/reactions/comments are created as Python objects inheriting from Base, which SQLAlchemy then passes seamlessly to the database.
 - Pydantic checks outgoing data (ie HTTP request responses) adhere to predefined data types.
 
-
 Tradeoffs: SQLite is a good choice as it's lightweight, easy to spin up, portable (it's just one .db file) and can live alongside the application in a volume. However it is missing granular control over user permissions (it's limited to Linux user file permissions on the server), and it does not allow concurrent writes (which limits performance).
 
-### Implementation
+Pydantic provides much needed type safety but I do wonder if strongly-typed languages like Java would work better for this kind of backend application.
 
-This project was super challenging!
+This project was quite challenging to implement!
 
 I tried to get the most out of each tool in the system:
 - I used Pydantic to check incoming "topic" tags against an enum, and a validator to convert them to lowercase (so the check was not case-sensitive, ie users could pass in Sport or TECH)
@@ -69,4 +64,8 @@ In future I think I would try to integrate writing tests with the app developmen
 All tests are currently passing. The database is isolated via dependency overrides and a TestClient fixture, a similar approach is used to inject a FakeClock dependency that is used to control time.
 
 ### Deployment
-I found this phase challenging too.
+I found this phase challenging too. I'm still not very clear on the advantages of Kubernetes over Docker for an application of this size. I opted to pull the container image from Docker Hub in GKE, rather than using the Artifact Registry, for simplicity. I installed Docker for desktop locally to make testing deployment easier before I actually ran it on the Google Cloud VM - I'm glad I did, as running Python 3.12 over 3.14 did cause some issues (specifically with Pydantic schemas referencing other schemas that are created further down in the script).
+I did my best to capture screenshots of the deployed app in action on the VM and GKE, but probably fell short of the requirements. I definitely need to do development my understanding of the deployment phase, and familiarity with the tools (Linux shell, Google Cloud, Kubernetes Engine, Docker Hub vs Artifact Registry etc).
+
+### AI Declaration
+I used Google Gemini to assist with debugging, especially when testing. I also used it to troubleshoot connection errors (like forwarding from the wrong VM port to the container), generate shell commands (especially the more complicated Docker and GKE ones) and to explain technical concepts, and to format the ReadME .md file.
