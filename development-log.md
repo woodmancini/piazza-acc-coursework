@@ -1,7 +1,5 @@
 ## Development log for Piazza messageboard - Edward Emmett
 
-* Each entry should briefly record the date, work completed, a key decision or problem, related commit links, and any sources or permitted assistance used. For permitted AI assistance, identify the tool and purpose; keep prompts and outputs private.
-
 ### 27/11/2026
 - Mostly adapting set-up from the labs to put basic framework in place
 
@@ -51,3 +49,6 @@
 
 ### 20/12/2026
 - Used the code from Week 3 to refactor refactor client and create app_factory fixtures, much easier way to test that database persists between sessions
+- I don't understand if I need to create a Linux account on the VM, like student in the tutorials
+- I created a user piazza-admin
+- Should tests/ be uploaded to Docker? Or does it go in .dockerignore?

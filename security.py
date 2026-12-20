@@ -9,7 +9,6 @@ from pwdlib import PasswordHash
 
 import models
 from database import get_db
-from clock import get_now 
 
 SECRET_KEY = os.environ["JWT_SECRET"]
 if len(SECRET_KEY) < 32:

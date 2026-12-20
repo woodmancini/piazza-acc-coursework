@@ -1,9 +1,8 @@
-from pathlib import Path
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_PATH = Path(__file__).resolve().parent / "piazza.db"
-DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./piazza.db")
 
 # engine manages how app talks to database
 # create_engine sets up the Dialect (ie flavour of sql) and connection pool
