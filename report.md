@@ -5,7 +5,31 @@ Why these technologies suit the application and the trade-offs of SQLite, one re
 What you learned from implementation and testing, and which improvements you would prioritise and why.
 Discuss your own design choices and what you learned from building and testing the app.
 
+My name:
+Edward Emmett
+
+Commit SHA:
+
+Github URL:
+https://github.com/woodmancini/piazza-acc-coursework.git
+
+Docker hub:
+https://hub.docker.com/repository/docker/woodmancini/piazza/general
+
 ### Architecture and critical reflection
+
+Tracing the request path:
+- Request hits the VM port, and is forwarded to the container port where Uvicorn is listening.
+- FastAPI matches the request type (GET, POST) and endpoint to the corresponding function in my Python code.
+- Pydantic checks that incoming data fits the required shape.
+- Database connections are passed in as FastAPI dependencies; queries return Python objects thanks to SQLAlchemy object-relational mapping.
+- Posts/reactions/comments are created as Python objects inheriting from Base, which SQLAlchemy then passes seamlessly to the database.
+- Pydantic checks outgoing data (ie HTTP request responses) adhere to predefined data types.
+
+
+Tradeoffs: SQLite is a good choice as it's lightweight, easy to spin up, portable (it's just one .db file) and can live alongside the application in a volume. However it is missing granular control over user permissions (it's limited to Linux user file permissions on the server), and it does not allow concurrent writes (which limits performance).
+
+### Implementation
 
 This project was super challenging!
 
@@ -36,3 +60,13 @@ def seed_topics(db_engine):
     db = Session()
 ```
 
+### Automated testing
+test_auth covers basics like registering a user, logging in, hashing passwords correctly, preventing duplicate registrations by the same user, etc.
+test_case covers the whole TC1-20 suite. I used a @fixture to register and log in the four test users, but otherwise the test cases all take place sequentially in one long test. I didn't know how to replicate the state of the database between tests without just copy-pasting requests so I decided not to.
+test_create covers rules for creating posts/reactions/comments, such as empty comments and posts being rejected, reactions/comments on expired posts, data persisting in the database between sessions, tiebreak logic for ranked posts, etc.
+In future I think I would try to integrate writing tests with the app development - ie create an endpoint and then write tests for that endpoint straight away, rather than writing them all in one go at the end. I only realised that certain features weren't working (like filtering by topic) during the testing phase.
+
+All tests are currently passing. The database is isolated via dependency overrides and a TestClient fixture, a similar approach is used to inject a FakeClock dependency that is used to control time.
+
+### Deployment
+I found this phase challenging too.

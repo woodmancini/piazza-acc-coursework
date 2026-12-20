@@ -59,7 +59,7 @@ def react(client, auth_headers, post_id, user, liked, expected_code):
     response = client.put(f"/posts/{post_id}/reaction", headers=auth_headers[user], json={"liked": liked})
     assert response.status_code == expected_code
 
-def all_test_cases(client, clock, auth_headers):
+def test_cases(client, clock, auth_headers):
     # Olga, Nick, Mary and Nestor register successfully - happens in auth_headers fixture
     # Olga’s request without a token is rejected
     response = client.post("/posts", json=TECH_POST_OLGA)
