@@ -8,6 +8,26 @@ class TopicName(str, Enum):
     SPORT = "sport"
     POLITICS = "politics"
 
+class CommentCreate(BaseModel):
+    body: str = Field(pattern=r"\S")
+
+class CommentResponse(BaseModel):
+    id: int
+    body: str
+    author_id: int
+    created_at: datetime
+    post_id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+class ReactionCreate(BaseModel):
+    liked: bool
+
+class ReactionCountResponse(BaseModel):
+    post_id: int
+    likes: int
+    dislikes: int
+
 class UserCreate(BaseModel):
     username: str
     email: EmailStr
@@ -61,22 +81,3 @@ class PostResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class CommentCreate(BaseModel):
-    body: str = Field(pattern=r"\S")
-
-class CommentResponse(BaseModel):
-    id: int
-    body: str
-    author_id: int
-    created_at: datetime
-    post_id: int
-
-    model_config = ConfigDict(from_attributes=True)
-
-class ReactionCreate(BaseModel):
-    liked: bool
-
-class ReactionCountResponse(BaseModel):
-    post_id: int
-    likes: int
-    dislikes: int
